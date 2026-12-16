@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a2b"><meta name="description" content="Офлайн калкулатор за работно време, нощен труд и месечни отчети">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Работно време – калкулатор</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1524;--panel:#172338;--panel2:#1d2c44;--txt:#edf3fc;--muted:#a9b8cc;--line:#31435e;--accent:#70a7ff;--good:#58d6a0;--bad:#ff8b8b}
+:root.light{color-scheme:light;--bg:#f2f5fa;--panel:#fff;--panel2:#edf2f8;--txt:#172338;--muted:#5e6c80;--line:#d7e0eb;--accent:#245fc2;--good:#087b52;--bad:#bd3434}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:35px}
+header{padding:20px 16px 14px;background:linear-gradient(135deg,#14243d,#1d3558);color:#fff}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#d0def0;font-size:13px}
+main{max-width:900px;margin:auto;padding:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}.tab{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:9px 12px;border-radius:12px;font-weight:600}.tab.active{background:var(--accent);color:white;border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 13px;box-shadow:0 5px 18px #0000000c}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:15px 0 8px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+input,select{width:100%;padding:11px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;min-height:43px}
+button{border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.danger{background:#a93442}button.small{padding:7px 10px;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:var(--panel2);border-radius:12px;padding:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:21px;display:block;margin-top:4px}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}.positive{color:var(--good)}.negative{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.rowitem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.rowitem:last-child{border:0}.rowitem small{display:block;color:var(--muted);margin-top:3px}
+.hidden{display:none!important}.pill{display:inline-block;background:var(--panel2);padding:3px 7px;border-radius:8px;font-size:11px;color:var(--muted)}
+.notice{background:var(--panel2);padding:10px;border-radius:10px;color:var(--muted);font-size:12px;line-height:1.5;margin-top:10px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><h1>⏱ Работно време</h1><p>Калкулатор • Нощен труд • Извънредни часове • Месечни отчети</p></header>
+<main>
+<div class="top"><span class="pill" id="status">Локално съхранение</span><button class="secondary small" id="themeBtn">☀ / ☾ Тема</button></div>
+<nav class="tabs">
+<button class="tab active" data-tab="entry">Работен ден</button><button class="tab" data-tab="month">Месечен отчет</button><button class="tab" data-tab="dates">Дати</button><button class="tab" data-tab="data">Данни</button>
+</nav>
+<section id="entry">
+<div class="card"><h2>Запис на работен ден</h2>
+<div class="grid">
+<div class="field"><label for="workDate">Дата</label><input id="workDate" type="date"></div>
+<div class="field"><label for="norm">Дневна норма (часа)</label><input id="norm" type="number" min="0" max="24" step=".25" value="8"></div>
+<div class="field"><label for="start">Начало</label><input id="start" type="time" value="08:00"></div>
+<div class="field"><label for="end">Край</label><input id="end" type="time" value="17:00"></div>
+<div class="field"><label for="breakStart">Начало на почивка</label><input id="breakStart" type="time"></div>
+<div class="field"><label for="breakEnd">Край на почивка</label><input id="breakEnd" type="time"></div>
+</div>
+<div class="notice">Въведи реалния интервал на почивката, за да бъде изваден от общото време и от нощния труд. Ако няма почивка, остави двете полета празни. Поддържа се смяна, преминаваща през полунощ.</div>
+<div class="actions"><button id="calcBtn">Изчисли</button><button class="secondary" id="saveBtn">Запази деня</button><button class="secondary" id="clearBtn">Изчисти</button></div>
+</div>
+<div class="card"><h2>Резултат от изчислението</h2><div class="stats">
+<div class="stat"><span>Чисто работно време</span><strong id="net">—</strong></div><div class="stat"><span>Нощен труд (22:00–06:00)</span><strong id="night">—</strong></div><div class="stat"><span>Над дневната норма</span><strong id="over">—</strong></div><div class="stat"><span>Разлика спрямо нормата</span><strong id="diff">—</strong></div>
+</div><p class="muted" id="calcNote">Попълни часовете и натисни „Изчисли“.</p></div>
+</section>
+<section id="month" class="hidden">
+<div class="card"><h2>Месечен отчет</h2><div class="grid">
+<div class="field"><label for="monthPick">Месец</label><input id="monthPick" type="month"></div>
+<div class="field"><label for="monthNorm">Месечна норма (часа)</label><input id="monthNorm" type="number" min="0" step=".25" placeholder="Напр. 168"></div>
+</div><div class="actions"><button id="monthBtn">Обнови отчета</button></div>
+<div class="stats" style="margin-top:13px">
+<div class="stat"><span>Реално изработено</span><strong id="mTotal">0:00</strong></div><div class="stat"><span>Нощен труд</span><strong id="mNight">0:00</strong></div><div class="stat"><span>Над дневните норми*</span><strong id="mOver">0:00</strong></div><div class="stat"><span>Разлика спрямо месечната норма</span><strong id="mDiff">—</strong></div>
+</div><p class="muted">* Сбор на дневните часове над индивидуалната дневна норма. Това не е автоматично правно установяване на извънреден труд.</p>
+<h3>Дневни записи</h3><div id="monthRows" class="muted">Няма записи за избрания месец.</div></div>
+</section>
+<section id="dates" class="hidden">
+<div class="card"><h2>Разлика между дати</h2><div class="grid">
+<div class="field"><label for="dateA">Начална дата</label><input id="dateA" type="date"></div><div class="field"><label for="dateB">Крайна дата</label><input id="dateB" type="date"></div>
+</div><div class="actions"><button id="dateBtn">Изчисли периода</button></div><div class="stats" style="margin-top:13px"><div class="stat"><span>Календарни дни</span><strong id="days">—</strong></div><div class="stat"><span>Пълни седмици</span><strong id="weeks">—</strong></div></div><p class="muted" id="dateNote">Брои се разликата между датите, без включване на началния ден.</p></div>
+</section>
+<section id="data" class="hidden">
+<div class="card"><h2>Запазени изчисления</h2><p class="muted">Записите се пазят в паметта на този браузър на устройството.</p><div id="savedRows">Все още няма запазени дни.</div></div>
+<div class="card"><h2>Архив и възстановяване</h2><div class="actions"><button id="exportJson">Изтегли архив (JSON)</button><button id="exportCsv" class="secondary">Изтегли таблица (CSV)</button><label class="secondary" style="display:inline-flex;align-items:center;padding:10px 12px;border-radius:11px;cursor:pointer">Импортирай архив<input id="importFile" type="file" accept=".json,application/json" style="display:none"></label></div><div class="notice">Препоръчително е периодично да изтегляш JSON архива. При изчистване на данните на браузъра или смяна на устройството записите може да се загубят, ако нямаш архив.</div><div class="actions"><button class="danger" id="deleteAll">Изтрий всички записи</button></div></div>
+</section>
+<footer class="muted" style="padding:8px 2px">Изчисленията са помощен инструмент. За официално отчитане и заплащане на труд се прилагат конкретният трудов режим и действащото законодателство.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), KEY='worktime_records_v1', THEME='worktime_theme_v1';
+let records=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>x&&x.date&&Number.isFinite(x.net));}catch(e){return[]}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));}
+function mins(t){if(!t)return null;let [h,m]=t.split(':').map(Number);return h*60+m}
+function fmt(n){if(!Number.isFinite(n))return '—';let sign=n<0?'-':'';n=Math.abs(Math.round(n));return sign+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+function overlap(a,b,c,d){return Math.max(0,Math.min(b,d)-Math.max(a,c))}
+function calc(){
+ const date=$('workDate').value,s=mins($('start').value),e0=mins($('end').value),bs0=mins($('breakStart').value),be0=mins($('breakEnd').value),norm=Math.max(0,Number($('norm').value)||0);
+ if(!date||s===null||e0===null){alert('Въведи дата, начален и краен час.');return null}
+ let e=e0;if(e<=s)e+=1440;
+ let bs=null,be=null,br=0;
+ if(bs0!==null||be0!==null){if(bs0===null||be0===null){alert('Въведи и начало, и край на почивката.');return null}
+ bs=bs0;while(bs<s)bs+=1440;be=be0;while(be<=bs)be+=1440;
+ if(bs<s||be>e){alert('Почивката трябва да е в рамките на работния интервал.');return null}br=be-bs}
+ let gross=e-s,net=gross-br;
+ let night=overlap(s,e,1320,1800)+overlap(s,e,2760,3240);
+ if(br)night-=overlap(bs,be,1320,1800)+overlap(bs,be,2760,3240);
+ night=Math.max(0,night);
+ return {date,start:$('start').value,end:$('end').value,breakStart:$('breakStart').value,breakEnd:$('breakEnd').value,norm:Math.round(norm*60),gross,break:br,net,night,over:Math.max(0,net-Math.round(norm*60)),diff:net-Math.round(norm*60)};
+}
+function display(r){$('net').textContent=fmt(r.net);$('night').textContent=fmt(r.night);$('over').textContent=fmt(r.over);$('diff').textContent=(r.diff>=0?'+':'')+fmt(r.diff);$('diff').className=r.diff>=0?'positive':'negative';$('calcNote').textContent=`Общо време ${fmt(r.gross)} минус почивка ${fmt(r.break)}. Дневна норма: ${fmt(r.norm)}.`}
+$('calcBtn').onclick=()=>{let r=calc();if(r)display(r)};
+$('saveBtn').onclick=()=>{let r=calc();if(!r)return;let i=records.findIndex(x=>x.date===r.date);if(i>=0){if(!confirm('Има запис за тази дата. Да бъде ли заменен?'))return;records[i]=r}else records.push(r);records.sort((a,b)=>a.date.localeCompare(b.date));persist();display(r);renderSaved();renderMonth();$('status').textContent='Записът е запазен'};
+$('clearBtn').onclick=()=>{['start','end','breakStart','breakEnd'].forEach(x=>$(x).value='');$('net').textContent=$('night').textContent=$('over').textContent=$('diff').textContent='—';$('calcNote').textContent='Попълни часовете и натисни „Изчисли“.'};
+function renderSaved(){let el=$('savedRows');if(!records.length){el.textContent='Все още няма запазени дни.';return}
+ el.innerHTML=records.slice().reverse().map(r=>`<div class="rowitem"><div><b>${r.date}</b><small>${r.start}–${r.end} · почивка ${fmt(r.break)} · общо ${fmt(r.net)} · нощни ${fmt(r.night)}</small></div><button class="danger small" data-del="${r.date}">Изтрий</button></div>`).join('');
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Да изтрия ли записа?')){records=records.filter(r=>r.date!==b.dataset.del);persist();renderSaved();renderMonth()}})
+}
+function renderMonth(){let m=$('monthPick').value;if(!m)return;let arr=records.filter(r=>r.date.startsWith(m));let total=arr.reduce((a,r)=>a+r.net,0),night=arr.reduce((a,r)=>a+r.night,0),over=arr.reduce((a,r)=>a+r.over,0),mn=$('monthNorm').value;
+ $('mTotal').textContent=fmt(total);$('mNight').textContent=fmt(night);$('mOver').textContent=fmt(over);
+ if(mn!==''){$('mDiff').textContent=(total-Math.round(Number(mn)*60)>=0?'+':'')+fmt(total-Math.round(Number(mn)*60));$('mDiff').className=total>=Number(mn)*60?'positive':'negative'}else $('mDiff').textContent='—';
+ $('monthRows').innerHTML=arr.length?`<table><thead><tr><th>Дата</th><th>Чисто</th><th>Нощни</th><th>Над норма</th></tr></thead><tbody>${arr.map(r=>`<tr><td>${r.date.slice(8,10)}.${r.date.slice(5,7)}.</td><td>${fmt(r.net)}</td><td>${fmt(r.night)}</td><td>${fmt(r.over)}</td></tr>`).join('')}</tbody></table>`:'Няма записи за избрания месец.'}
+$('monthBtn').onclick=renderMonth;
+$('dateBtn').onclick=()=>{let a=$('dateA').value,b=$('dateB').value;if(!a||!b){alert('Избери и двете дати.');return}let d=Math.abs(Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/86400000;$('days').textContent=d;$('weeks').textContent=Math.floor(d/7)+' седм. '+d%7+' дни';$('dateNote').textContent=a<=b?'Периодът е от '+a+' до '+b+'.':'Периодът е от '+b+' до '+a+'.'};
+function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('exportJson').onclick=()=>download('rabotno-vreme-arhiv.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),records},null,2),'application/json');
+$('exportCsv').onclick=()=>{let head=['Дата','Начало','Край','Почивка от','Почивка до','Норма мин','Общо мин','Почивка мин','Чисто мин','Нощни мин','Над норма мин'];let rows=records.map(r=>[r.date,r.start,r.end,r.breakStart,r.breakEnd,r.norm,r.gross,r.break,r.net,r.night,r.over]);let csv=[head,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download('rabotno-vreme.csv','\ufeff'+csv,'text/csv;charset=utf-8')};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text()),incoming=Array.isArray(obj)?obj:obj.records;if(!Array.isArray(incoming))throw Error();let map=new Map(records.map(r=>[r.date,r]));incoming.forEach(r=>{if(r.date&&Number.isFinite(r.net))map.set(r.date,r)});records=[...map.values()].sort((a,b)=>a.date.localeCompare(b.date));persist();renderSaved();renderMonth();alert('Архивът е импортиран.')}catch(err){alert('Файлът не е валиден архив.')}e.target.value=''};
+$('deleteAll').onclick=()=>{if(confirm('Сигурен ли си, че искаш да изтриеш всички записи?')){records=[];persist();renderSaved();renderMonth()}};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['entry','month','dates','data'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='month')renderMonth();if(b.dataset.tab==='data')renderSaved()});
+function theme(t){document.documentElement.classList.toggle('light',t==='light');localStorage.setItem(THEME,t)}
+theme(localStorage.getItem(THEME)||'dark');$('themeBtn').onclick=()=>theme(document.documentElement.classList.contains('light')?'dark':'light');
+const today=new Date(),iso=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);$('workDate').value=iso;$('dateA').value=iso;$('dateB').value=iso;$('monthPick').value=iso.slice(0,7);renderSaved();renderMonth();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(()=>$('status').textContent='Офлайн режимът е активиран').catch(()=>{}));
+</script></body></html>

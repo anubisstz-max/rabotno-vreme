@@ -1,0 +1,17 @@
+{
+  "name": "Работно време – калкулатор",
+  "short_name": "Работно време",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1524",
+  "theme_color": "#101a2b",
+  "description": "Офлайн калкулатор за работно време и отчети",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
